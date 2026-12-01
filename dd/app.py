@@ -32,7 +32,7 @@ api_key = os.getenv("LLM_API_KEY")
 if not api_key:
     st.error("Missing LLM_API_KEY. Add it to .streamlit/secrets.toml or your Streamlit Cloud secrets.")
     st.stop()
-client = OpenAI(api_key=api_key, base_url=config.BASE_URL)
+client = OpenAI(api_key=api_key, base_url=config.BASE_URL, max_retries=5, timeout=60)
 kb = load_kb()
 
 with st.sidebar:
@@ -98,7 +98,9 @@ if prompt:
                                kb, st.session_state.journal, st.session_state.canary,
                                st.session_state.session_id)
             except Exception as e:
-                out = {"reply": f"Something went wrong ({type(e).__name__}). Please try again.",
+                import traceback
+                traceback.print_exc()
+                out = {"reply": f"Something went wrong ({type(e).__name__}): {str(e)[:300]}",
                        "tools": [], "flags": [], "api_user": None}
         st.markdown(out["reply"])
         if out["tools"]:
